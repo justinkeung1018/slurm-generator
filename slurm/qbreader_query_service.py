@@ -27,8 +27,8 @@ class QBReaderQueryService:
         def qbreader_tossup_to_our_tossup(qbr_tossup: qbreader.Tossup) -> Tossup:
             return Tossup(
                 question=qbr_tossup.question,
-                formatted_answer=qbr_tossup.formatted_answer,
-                answer=qbr_tossup.answer,
+                formatted_answer=qbr_tossup.answer,
+                answer=qbr_tossup.answer_sanitized,
                 category=qbr_tossup.category,
                 subcategory=qbr_tossup.subcategory
             )
@@ -57,6 +57,6 @@ class QBReaderQueryService:
         """ Retrieves the difficulty of the given question set. """
         try:
             response = await self.client.query(questionType="tossup", setName=set_name, maxReturnLength=1)
-            return list(Difficulty)[int(response.tossups[0].difficulty.value) - 1]
+            return list(Difficulty)[int(response.tossups[0].difficulty.value)]
         except Exception:
             return Difficulty.UNRATED

@@ -3,6 +3,7 @@ from slurm.types import Language, Tossup
 
 import copy
 import random
+from tqdm import tqdm
 from typing import Self
 
 
@@ -24,10 +25,14 @@ class TossupTranslator:
         translated_tossup = copy.deepcopy(tossup)
         if num_intermediate_translations < 0:
             return translated_tossup
-        for _ in range(num_intermediate_translations):
-            next_language = random.choice(list(Language))
-            translated_tossup.question = await self.translator.translate(translated_tossup.question, source_language, next_language)
-            source_language = next_language
-        translated_tossup.question = await self.translator.translate(translated_tossup.question, source_language, target_language)
+        total_hops = num_intermediate_translations + 1  # intermediate hops + final translation back
+        with tqdm(total=total_hops, desc="  hops", unit="hop", leave=False) as hop_bar:
+            for _ in range(num_intermediate_translations):
+                next_language = random.choice(list(Language))
+                translated_tossup.question = await self.translator.translate(translated_tossup.question, source_language, next_language)
+                source_language = next_language
+                hop_bar.update(1)
+            translated_tossup.question = await self.translator.translate(translated_tossup.question, source_language, target_language)
+            hop_bar.update(1)
 
         return translated_tossup

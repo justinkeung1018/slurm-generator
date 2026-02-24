@@ -9,6 +9,7 @@ import aiohttp
 import asyncio
 import pathlib
 import time
+from tqdm import tqdm
 from typing import List
 
 
@@ -114,7 +115,10 @@ async def main():
         ) -> int:
             start_time = time.time()
             try:
-                translated_tossups = [await translator.translate_tossup(tossup, num_translations, Language.ENGLISH, Language.ENGLISH) for tossup in tossups]
+                translated_tossups = []
+                with tqdm(tossups, desc=f"Translating '{packet_name}'", unit="tossup") as pbar:
+                    for tossup in pbar:
+                        translated_tossups.append(await translator.translate_tossup(tossup, num_translations, Language.ENGLISH, Language.ENGLISH))
                 output_file_name = output_dir + "/" + packet_name
 
                 if keep_original_tossups:
